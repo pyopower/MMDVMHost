@@ -699,6 +699,13 @@ void CModem::clock(unsigned int ms)
 			}
 			break;
 
+			case MMDVM_M17_PACKET:
+				// M17 packet mode isn't handled here; firmware that has it (MMDVM_HS
+				// 1.6.3) sends these frames anyway, so drop them without a log dump.
+				if (m_trace)
+					CUtils::dump(1U, "RX M17 Packet Data (ignored)", m_buffer, m_length);
+				break;
+
 			case MMDVM_M17_EOT: {
 				if (m_trace)
 					CUtils::dump(1U, "RX M17 EOT", m_buffer, m_length);
