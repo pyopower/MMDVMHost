@@ -303,7 +303,10 @@ void CDMRGatewayNetwork::clock(unsigned int ms)
 {
 	m_pingTimer.clock(ms);
 	if (m_pingTimer.isRunning() && m_pingTimer.hasExpired()) {
-		writeConfig();
+		// DMRGateway since 2026-05-18 (g4klx 61771e2) builds its configuration from
+		// its own ini and no longer takes DMRC, so only a ping is sent, as in g4klx
+		// MMDVMHost (bdc1aed). An older DMRGateway still needs DMRC.
+		writePing();
 		m_pingTimer.start();
 	}
 
@@ -334,6 +337,11 @@ void CDMRGatewayNetwork::clock(unsigned int ms)
 	} else {
 		CUtils::dump("DMR, unknown packet from the DMR Network", m_buffer, length);
 	}
+}
+
+bool CDMRGatewayNetwork::writePing()
+{
+	return write((const unsigned char*)"DMRP", 4U);
 }
 
 bool CDMRGatewayNetwork::writeConfig()

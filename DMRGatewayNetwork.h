@@ -87,6 +87,7 @@ private:
 	CTimer           m_pingTimer;
 
 	bool writeConfig();
+	bool writePing();
 
 	bool write(const unsigned char* data, unsigned int length);
 };
