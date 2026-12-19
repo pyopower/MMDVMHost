@@ -158,6 +158,7 @@ m_dmrCallHang(10U),
 m_dmrTXHang(4U),
 m_dmrModeHang(10U),
 m_dmrOVCM(DMR_OVCM::OFF),
+m_dmrSFR(false),
 m_dmrProtect(false),
 m_fusionEnabled(false),
 m_fusionLowDeviation(false),
@@ -747,6 +748,8 @@ bool CConf::read()
 				m_dmrCallHang = (unsigned int)::atoi(value);
 			else if (::strcmp(key, "ModeHang") == 0)
 				m_dmrModeHang = (unsigned int)::atoi(value);
+			else if (::strcmp(key, "SFR") == 0)
+				m_dmrSFR = ::atoi(value) == 1;
 			else if (::strcmp(key, "OVCM") == 0) {
 				switch (::atoi(value)) {
 				case 1:
@@ -1624,6 +1627,11 @@ unsigned int CConf::getDMRTXHang() const
 unsigned int CConf::getDMRModeHang() const
 {
 	return m_dmrModeHang;
+}
+
+bool CConf::getDMRSFR() const
+{
+	return m_dmrSFR;
 }
 
 DMR_OVCM CConf::getDMROVCM() const

@@ -53,6 +53,8 @@ public:
 	// send them as it opens, or later to send them at once. dark = every light out.
 	void setLights(const CLights& lights);
 	void setLightsDark(bool dark);
+	// DMR single frequency repeater (firmware that says SFR): set before open().
+	void setSFR(bool on);
 	void setModeParams(bool dstarEnabled, bool dmrEnabled, bool ysfEnabled, bool p25Enabled, bool nxdnEnabled, bool m17Enabled, bool pocsagEnabled, bool fmEnabled);
 	void setLevels(float rxLevel, float cwIdTXLevel, float dstarTXLevel, float dmrTXLevel, float ysfTXLevel, float p25TXLevel, float nxdnTXLevel, float m17TXLevel, float pocsagLevel, float fmTXLevel);
 	void setDMRParams(unsigned int colorCode);
@@ -236,6 +238,7 @@ private:
 	std::string                m_description;
 	CLights                    m_lights;
 	bool                       m_lightsDark;
+	bool                       m_sfr;
 	int                        m_modeRXOffset[MODE_OFFSETS];
 	int                        m_modeTXOffset[MODE_OFFSETS];
 
@@ -284,6 +287,7 @@ private:
 	bool setFrequency();
 	bool setModeOffsets();
 	bool sendLights(bool wait);
+	bool sendSFR(bool on);
 	bool setFMCallsignParams();
 	bool setFMAckParams();
 	bool setFMMiscParams();

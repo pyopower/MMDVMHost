@@ -145,6 +145,8 @@ public:
   unsigned int getDMRTXHang() const;
   unsigned int getDMRModeHang() const;
   DMR_OVCM     getDMROVCM() const;
+  // Single frequency repeater, done by the modem (firmware that says SFR).
+  bool         getDMRSFR() const;
   bool         getDMRProtect() const;
 
   // The System Fusion section
@@ -477,6 +479,7 @@ private:
   unsigned int m_dmrTXHang;
   unsigned int m_dmrModeHang;
   DMR_OVCM     m_dmrOVCM;
+  bool         m_dmrSFR;
   bool         m_dmrProtect;
 
   bool          m_fusionEnabled;

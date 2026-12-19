@@ -49,6 +49,7 @@ const unsigned char MMDVM_SET_MODE    = 0x03U;
 const unsigned char MMDVM_SET_FREQ    = 0x04U;
 const unsigned char MMDVM_SET_OFFSETS = 0x0EU;  // WPSD MMDVM_HS 1.6.3 (ModeOffsets)
 const unsigned char MMDVM_SET_LIGHTS  = 0x0FU;  // WPSD MMDVM_HS 1.6.2 (Lights)
+const unsigned char MMDVM_SFR         = 0xD6U;  // MMDVM_HS 1.7.0 (SFR)
 
 const unsigned char MMDVM_SEND_CWID   = 0x0AU;
 
@@ -252,6 +253,7 @@ m_serialDataLen(0U)
 		m_modeRXOffset[i] = m_modeTXOffset[i] = 0;
 
 	m_lightsDark = false;
+	m_sfr = false;
 }
 
 void CModem::setModeOffsets(const int* rxOffsets, const int* txOffsets)
@@ -429,6 +431,21 @@ bool CModem::open()
 	// runs, its lights as its build set them.
 	if (m_description.find(" Lights") != std::string::npos && !sendLights(true))
 		LogWarning("The modem refused the lights settings; its lights work as its firmware was built");
+
+	// The DMR single frequency repeater, to firmware that says SFR. Off is sent
+	// too: the modem keeps what an earlier run asked for.
+	bool sfr = m_sfr;
+	if (sfr && m_duplex) {
+		LogWarning("DMR SFR is for simplex only (Duplex=0); it stays off");
+		sfr = false;
+	}
+
+	if (m_description.find(" SFR") != std::string::npos) {
+		if (!sendSFR(sfr))
+			LogWarning("The modem refused the DMR SFR setting");
+	} else if (sfr) {
+		LogWarning("DMR SFR is on, but the modem's firmware doesn't have it");
+	}
 
 	m_statusTimer.start();
 
@@ -2517,6 +2534,50 @@ bool CModem::sendLights(bool wait)
 	} while ((resp == RESP_TYPE_MMDVM::OK) && (m_buffer[2U] != MMDVM_ACK) && (m_buffer[2U] != MMDVM_NAK));
 
 	return !(resp == RESP_TYPE_MMDVM::OK && m_buffer[2U] == MMDVM_NAK);
+}
+
+void CModem::setSFR(bool on)
+{
+	m_sfr = on;
+}
+
+// MMDVM_SFR with its switch alone: the timing stays as the firmware has it.
+bool CModem::sendSFR(bool on)
+{
+	assert(m_port != nullptr);
+
+	unsigned char buffer[4U];
+
+	buffer[0U] = MMDVM_FRAME_START;
+	buffer[1U] = sizeof(buffer);
+	buffer[2U] = MMDVM_SFR;
+	buffer[3U] = on ? 0x01U : 0x00U;
+
+	int ret = m_port->write(buffer, sizeof(buffer));
+	if (ret != int(sizeof(buffer)))
+		return false;
+
+	unsigned int count = 0U;
+	RESP_TYPE_MMDVM resp;
+	do {
+		CThread::sleep(10U);
+
+		resp = getResponse();
+		if ((resp == RESP_TYPE_MMDVM::OK) && (m_buffer[2U] != MMDVM_ACK) && (m_buffer[2U] != MMDVM_NAK)) {
+			count++;
+			if (count >= MAX_RESPONSES) {
+				LogError("The MMDVM is not responding to the SFR command");
+				return false;
+			}
+		}
+	} while ((resp == RESP_TYPE_MMDVM::OK) && (m_buffer[2U] != MMDVM_ACK) && (m_buffer[2U] != MMDVM_NAK));
+
+	if (resp == RESP_TYPE_MMDVM::OK && m_buffer[2U] == MMDVM_NAK)
+		return false;
+
+	LogInfo("DMR SFR: %s", on ? "on" : "off");
+
+	return true;
 }
 
 RESP_TYPE_MMDVM CModem::getResponse()

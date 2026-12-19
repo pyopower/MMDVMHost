@@ -1468,6 +1468,7 @@ bool CMMDVMHost::createModem()
 		m_modem->setModeOffsets(modeRX, modeTX);
 	}
 	m_modem->setDMRParams(colorCode);
+	m_modem->setSFR(m_dmrEnabled && m_conf.getDMRSFR());
 	m_modem->setYSFParams(lowDeviation, ysfTXHang);
 	m_modem->setP25Params(p25TXHang);
 	m_modem->setNXDNParams(nxdnTXHang);
